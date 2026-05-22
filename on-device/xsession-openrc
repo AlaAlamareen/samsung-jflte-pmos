@@ -1,0 +1,31 @@
+#!/sbin/openrc-run
+# /etc/init.d/xsession
+# OpenRC service — add to default runlevel:
+#   rc-update add xsession default
+description="X11 display session (fbdev)"
+
+depend() {
+    need udev
+    after udev-settle localmount
+    use logger
+}
+
+start() {
+    ebegin "Starting X11 session"
+    rm -f /tmp/.X0-lock
+    start-stop-daemon --start --background \
+        --make-pidfile --pidfile /run/xsession.pid \
+        --stdout /var/log/xsession.log \
+        --stderr /var/log/xsession.log \
+        --exec /usr/local/bin/xsession-start
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping X11 session"
+    start-stop-daemon --stop --quiet \
+        --pidfile /run/xsession.pid --retry TERM/5/KILL/2
+    pkill -TERM Xorg 2>/dev/null
+    rm -f /tmp/.X0-lock /run/xsession.pid
+    eend 0
+}

@@ -1,0 +1,11 @@
+# ~/.config/openbox/autostart
+# Desktop components started by openbox-session
+
+# Panel (bottom bar with tasks + clock)
+tint2 &
+
+# Desktop manager / file manager in desktop mode
+pcmanfm --desktop &
+
+# On-screen keyboard — hidden on start; toggle with Super+k or right-click → Show Keyboard
+matchbox-keyboard &

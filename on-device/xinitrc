@@ -1,0 +1,4 @@
+#!/bin/sh
+# ~/.xinitrc — openbox desktop with tint2 panel + matchbox-keyboard OSK
+xsetroot -solid '#1a2b4c'
+exec openbox-session

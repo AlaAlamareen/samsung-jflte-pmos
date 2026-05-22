@@ -1,0 +1,11 @@
+#!/bin/sh
+# /usr/local/bin/xsession-start
+# X11 session launcher used by OpenRC xsession service.
+# Runs as root so LD_PRELOAD is not stripped by the dynamic linker
+# when setuid Xorg.wrap execs the real Xorg binary.
+export HOME=/home/user
+export USER=user
+rm -f /tmp/.X0-lock /tmp/.X11-unix/X0 2>/dev/null
+exec env LD_PRELOAD=/usr/local/lib/fix_fb_readlink.so \
+    startx /home/user/.xinitrc -- :0 vt7 -nolisten tcp \
+    -logfile /var/log/xorg.log
