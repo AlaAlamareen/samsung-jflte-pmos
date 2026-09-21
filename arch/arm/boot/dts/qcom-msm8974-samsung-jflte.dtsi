@@ -1,0 +1,229 @@
+/* Samsung Galaxy S4 (jflte) device tree */
+
+&soc {
+	/* Camera clocks */
+	camss_ahb_clk: clk@fda04000 {
+		compatible = "qcom,gcc-msm8974";
+		reg = <0xfda04000 0x4>;
+		clocks = <&gcc GCC_CAMSS_AHB_CLK>;
+		clock-names = "camss_ahb";
+	};
+
+	/* Camera master clocks for sensors */
+	mclk0: clk@fda04500 {
+		compatible = "qcom,gcc-msm8974";
+		reg = <0xfda04500 0x4>;
+		clocks = <&gcc GCC_CAMSS_MCLK0_CLK>;
+		clock-names = "mclk0";
+		clock-frequency = <24000000>;
+	};
+
+	mclk1: clk@fda04510 {
+		compatible = "qcom,gcc-msm8974";
+		reg = <0xfda04510 0x4>;
+		clocks = <&gcc GCC_CAMSS_MCLK1_CLK>;
+		clock-names = "mclk1";
+		clock-frequency = <24000000>;
+	};
+
+	/* Front camera sensor power regulators */
+	cam_core_vreg: regulator-cam-core {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_core";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		gpio = <&msmgpio 26 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+
+	cam_io_vreg: regulator-cam-io {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_io";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		gpio = <&msmgpio 27 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+
+	/* Back camera sensor power regulators */
+	cam_af_vreg: regulator-cam-af {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_af";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		gpio = <&msmgpio 55 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+
+	cam_sensor_io_vreg: regulator-cam-sensor-io {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_sensor_io";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		gpio = <&msmgpio 56 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+
+	cam_vana_vreg: regulator-cam-vana {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_vana";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+		gpio = <&msmgpio 31 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+
+	cam_vdig_vreg: regulator-cam-vdig {
+		compatible = "regulator-fixed";
+		regulator-name = "cam_vdig";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		gpio = <&msmgpio 32 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+	};
+};
+
+&i2c4 {
+	/* Front-facing camera */
+	front_camera: camera@3e {
+		compatible = "samsung,jc";
+		reg = <0x3e>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&camera_front_pins>;
+
+		/* Power supply definitions */
+		vcore-supply = <&cam_core_vreg>;
+		vio-supply = <&cam_io_vreg>;
+		vana-supply = <&cam_vana_vreg>;
+
+		/* GPIO pins for control */
+		reset-gpios = <&msmgpio 5 GPIO_ACTIVE_LOW>;
+		enable-gpios = <&msmgpio 99 GPIO_ACTIVE_HIGH>;
+
+		/* Clock configuration */
+		clocks = <&mclk0>;
+		clock-names = "mclk";
+		clock-frequency = <24000000>;
+
+		/* CSI endpoint configuration */
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@0 {
+				reg = <0>;
+				front_camera_out: endpoint {
+					remote-endpoint = <&csi1_in>;
+					clock-lanes = <1>;
+					data-lanes = <0 2>;
+					link-frequencies = /bits/ 64 <400000000>;
+				};
+			};
+		};
+
+		/* Sensor properties */
+		sensor-width = <1280>;
+		sensor-height = <960>;
+		sensor-frame-rate = <30>;
+		sensor-format = "UYVY";
+		sensor-bpp = <16>;
+	};
+};
+
+&i2c7 {
+	/* Back-facing camera */
+	back_camera: camera@6a {
+		compatible = "samsung,s5k6b2yx";
+		reg = <0x6a>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&camera_back_pins>;
+
+		/* Power supply definitions */
+		vcore-supply = <&cam_sensor_io_vreg>;
+		vio-supply = <&cam_sensor_io_vreg>;
+		vana-supply = <&cam_vana_vreg>;
+		vdig-supply = <&cam_vdig_vreg>;
+		vaf-supply = <&cam_af_vreg>;
+
+		/* GPIO pins for control */
+		reset-gpios = <&msmgpio 107 GPIO_ACTIVE_LOW>;
+		enable-gpios = <&msmgpio 106 GPIO_ACTIVE_HIGH>;
+		stby-gpios = <&msmgpio 36 GPIO_ACTIVE_HIGH>;
+
+		/* Clock configuration */
+		clocks = <&mclk1>;
+		clock-names = "mclk";
+		clock-frequency = <24000000>;
+
+		/* CSI endpoint configuration */
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@0 {
+				reg = <0>;
+				back_camera_out: endpoint {
+					remote-endpoint = <&csi0_in>;
+					clock-lanes = <1>;
+					data-lanes = <0 2 3 4>;
+					link-frequencies = /bits/ 64 <400000000>;
+				};
+			};
+		};
+
+		/* Sensor properties */
+		sensor-width = <1600>;
+		sensor-height = <1200>;
+		sensor-frame-rate = <24>;
+		sensor-format = "UYVY";
+		sensor-bpp = <16>;
+	};
+};
+
+/* Pin control definitions for camera GPIO */
+&msmgpio {
+	camera_front_pins: camera-front {
+		pins = "gpio5", "gpio99";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	camera_back_pins: camera-back {
+		pins = "gpio36", "gpio106", "gpio107";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	camera_mclk0_pins: camera-mclk0 {
+		pins = "gpio17";
+		function = "cam_mclk";
+		drive-strength = <8>;
+	};
+
+	camera_mclk1_pins: camera-mclk1 {
+		pins = "gpio18";
+		function = "cam_mclk";
+		drive-strength = <8>;
+	};
+
+	camera_i2c_pins: camera-i2c {
+		pins = "gpio19", "gpio20";
+		function = "cam_i2c";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	camera_reset_pins: camera-reset {
+		pins = "gpio5", "gpio107";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+		output-low;
+	};
+};
